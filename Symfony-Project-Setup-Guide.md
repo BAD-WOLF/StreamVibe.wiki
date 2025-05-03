@@ -7,7 +7,7 @@ This document provides a step-by-step guide to setting up and running the Symfon
 If you prefer running the entire application (backend, frontend, and services) isolated in containers using Docker, you can start with:
 
 ```sh
-docker compose -f compose.yaml up --build -d
+docker compose up --build -d
 ```
 
 This command builds and starts the full environment based on the `compose.yaml` configuration, without requiring direct setup of PHP, Node.js, or databases on your local machine. Ideal for quickly getting the project running in a clean and reproducible environment.

@@ -1,4 +1,6 @@
-![ChatGPT_Image_4_de_mai _de_2025__21_44_34-removebg-preview](https://github.com/user-attachments/assets/c9ba0787-6bb5-4d79-b54d-071f53084e1a)
+<div align="center">
+    <img src="https://github.com/user-attachments/assets/c9ba0787-6bb5-4d79-b54d-071f53084e1a" style="display: block; margin: auto;">
+</div>
 
 ## Overview
 

@@ -60,7 +60,12 @@ brew install symfony-cli/tap/symfony-cli
 ---
 
 ## **Windows Installation**
-
+> [!NOTE]  
+> If you haven't downloaded **Scoop** yet, run this in your PowerShell:
+```shell
+Set-ExecutionPolicy -ExecutionPolicy RemoteSigned -Scope CurrentUser
+Invoke-RestMethod -Uri https://get.scoop.sh | Invoke-Expression
+```
 ### **Method 1: Scoop**
 ```sh
 scoop install symfony-cli

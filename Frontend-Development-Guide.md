@@ -1,4 +1,8 @@
-# 🧠 Guia de Desenvolvimento Frontend — Symfony UX + React
+# Symfony UX + React
+
+<div align="center">
+  <img src="https://github.com/user-attachments/assets/532de562-34ce-4543-a50e-c97b8059f5d2" >
+</div>
 
 ## 📁 Estrutura Geral de `assets/`
 

@@ -49,7 +49,6 @@ Este projeto segue uma abordagem **modular e escalável**, guiada pelas seguinte
       render(): ReactElement {
         return (
             <>
-
                 {/* Header */}
                 <Header/>
 

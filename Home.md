@@ -14,5 +14,4 @@ Here you’ll find everything you need to set up, run, and contribute to the pro
 ## 🚀 Getting Started
 - [Installing Symfony CLI](Downloading-and-Installing-Symfony-CLI)
 - [Symfony Project Setup Guide](Symfony-Project-Setup-Guide)
-
----
+- [Frontend Development Guide](Frontend-Development-Guide)

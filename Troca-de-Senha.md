@@ -93,5 +93,5 @@ Detalhes de entrada e saída na [Referência da API](Referência-da-API).
 | repositório | `src/Infrastructure/Persistence/Repository/ResetPasswordSolicitationRepository.php` |
 | testes | `tests/Application/Api/Authentication/ResetPasswordApiTest.php` e os unitários em `tests/Unit/Application/Authentication/UseCase/ResetPassword/` |
 
-> [!WARNING]
-> O frontend hoje chama rotas que **não existem** para este fluxo (`/reset-password/request`, `/reset-password/validate/{token}` e `/reset-password/reset`, com o campo `plainPassword`). A tabela do que ajustar está em [Frontend](Frontend).
+> [!NOTE]
+> O front usa as quatro rotas deste fluxo (nov/2026). O link do email cai em `/{locale}/auth/repassword/{token}`, que confere o token pelo `status` e mostra o formulário da senha nova, o "não pedi isso" (`cancel`) e os avisos de link inválido ou vencido. Veja [Frontend](Frontend).

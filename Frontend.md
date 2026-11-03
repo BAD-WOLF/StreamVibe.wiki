@@ -1,4 +1,4 @@
-O frontend é uma SPA em React que consome esta API. Ele vive num **repositório próprio**, [`BAD-WOLF/react-front-streamvibe`](https://github.com/BAD-WOLF/react-front-streamvibe), que o backend inclui como submódulo em `assets/react`. Esta página explica como rodá-lo, como ele fala com a API e o que hoje está **desalinhado** entre os dois.
+O frontend é uma SPA em React que consome esta API. Ele vive num **repositório próprio**, [`BAD-WOLF/react-front-streamvibe`](https://github.com/BAD-WOLF/react-front-streamvibe), que o backend inclui como submódulo em `assets/react`, e tem **a própria wiki**: [wiki do front](https://github.com/BAD-WOLF/react-front-streamvibe/wiki), com a arquitetura, cada tela e o guia de desenvolvimento. Esta página resume o front do ponto de vista da API: como rodá-lo junto com o backend, como ele fala com a API e o que ainda depende do backend.
 
 > [!IMPORTANT]
 > 🔀 **Gitflow:** o front tem o **próprio** Gitflow, com `develop`, `master`, `feature/*`… (o histórico dele mostra, por exemplo, "Merge pull request #11 from BAD-WOLF/feature/home"). Mudança no front é feita **no repositório do front**, num branch de lá, e entra no `develop` dele por pull request. O backend só guarda um ponteiro para um commit do front; atualizar esse ponteiro é um commit no backend, num branch `feature/` do backend (veja [Git e Contribuição](Git-e-Contribuição#submódulos-front-e-wiki)).
@@ -8,13 +8,13 @@ O frontend é uma SPA em React que consome esta API. Ele vive num **repositório
 | Peça | Versão (`package.json`) |
 |---|---|
 | React / React DOM | 19 |
-| TypeScript | 5.8 |
+| TypeScript | 5.8, no modo mais estrito (o ESLint cobra um tipo em tudo) |
 | Vite | 7.1 |
 | Tailwind CSS | 4 |
 | react-router-dom | 7 |
 | i18next / react-i18next | 25 / 15 |
 | motion, lucide-react, react-icons | animações e ícones |
-| gerenciador de pacotes | **Yarn** (`yarn.lock`, formato v1) |
+| Node / gerenciador de pacotes | Node 22 e **Yarn** (`yarn.lock`, formato v1) |
 
 ## Rodar
 
@@ -22,16 +22,16 @@ O frontend é uma SPA em React que consome esta API. Ele vive num **repositório
 
 ```bash
 cd assets/react
-docker compose up --build -d    # http://localhost:5173
+docker compose up --build -V    # http://localhost:5173
 ```
 
-- O `compose.yaml` + `compose.override.yaml` do front usam o estágio `base` do `docker/Dockerfile` (Node 20) e rodam `yarn dev --host 0.0.0.0`, o Vite em modo dev.
-- O override **não monta o código**: ele entra na imagem no build, então uma mudança no código pede `docker compose up --build -d`. O `.devcontainer` do front (VS Code, WebStorm) roda o editor dentro do contêiner.
-- Só o `compose.yaml` (`docker compose -f compose.yaml up --build -d`) sobe o estágio `prod`: o `yarn build` servido por `npx serve` na mesma porta.
+- O `compose.yaml` + `compose.override.yaml` do front usam o estágio `base` do `docker/Dockerfile` (Node 22) e rodam `yarn dev --host 0.0.0.0`, o Vite em modo dev.
+- O código é montado no contêiner, e cada alteração aparece na hora. O polling (`CHOKIDAR_USEPOLLING`) faz isso funcionar também no WSL2 com o código em `/mnt/c`. Depois de mudar dependências, o `-V` recria o volume do `node_modules`.
+- Só o `compose.yaml` (`docker compose -f compose.yaml up --build -d`) sobe o estágio `prod`: o `yarn build` servido pelo `serve` (versão fixa, instalado na imagem) na mesma porta.
 
-**Sem Docker:** Node 20 ou mais e Yarn; `yarn install` e `yarn dev`.
+**Sem Docker:** Node 22 e Yarn 1; `yarn install --frozen-lockfile` e `yarn dev`.
 
-**Scripts:** `yarn dev`, `yarn build` (`tsc -b` e `vite build`), `yarn lint`, `yarn preview` e `yarn i18n:extract`.
+**Scripts:** `yarn dev`, `yarn build` (`tsc -b` e `vite build`), `yarn typecheck`, `yarn lint` (falha com qualquer aviso), `yarn verify` (os dois anteriores), `yarn preview` e `yarn i18n:extract`. O workflow **Check** do front roda o lint e o build em todo PR.
 
 ### Variáveis
 
@@ -44,63 +44,50 @@ O `vite.config.ts` também libera o host `ui-streamvibe.duckdns.org` no servidor
 
 **CORS:** a API aceita origens que casam com `CORS_ALLOW_ORIGIN`: `localhost`, `127.0.0.1` e `ui-streamvibe.duckdns.org`, em qualquer porta (veja [Configuração e Segredos](Configuração-e-Segredos)). Front em outro domínio precisa entrar nessa regex.
 
-## Estrutura
-
-```
-src/
-├── app/                 App.tsx (espera o i18n e monta as rotas) · AppRoutes.tsx
-├── features/
-│   ├── auth/
-│   │   ├── login-register/   components · hooks · pages · services · types · utils
-│   │   └── repassword/       components · hooks · pages · services · types · utils
-│   ├── Content/              home/ (components, pages) · services · utils · components
-│   └── layout/               Header · Footer
-├── i18n/i18n.ts         carrega os catálogos de translations/ (chave separada por espaço)
-└── shared/              components · styles (globals.scss, tailwind.css, estilos em TS) · types
-```
-
-- **Mesma ideia do backend:** cada funcionalidade com as mesmas pastas (`components`, `hooks`, `pages`, `services`, `types`, `utils`).
-- **Aliases do Vite:** `@app`, `@i18n`, `@auth`, `@content`, `@layout` e `@shared`.
-- **Tipos da API** ficam em `src/shared/types/auth/`, separados em `payloads/` (o que o front envia) e `responses/` (o que recebe).
-
-**Rotas** (`AppRoutes.tsx`), todas com o idioma opcional na frente:
-
-| Rota | Página |
-|---|---|
-| `/:_locale?/home` | Home (destaques e categorias) |
-| `/:_locale?/auth` | login e cadastro |
-| `/:_locale?/auth/repassword/:token?` | pedir o link e definir a senha nova. O link do email da API cai aqui: `{FRONTEND_UI_DOMAIN}/auth/repassword/{token}` |
-
-**Idiomas:** o front usa i18next com `keySeparator: ' '` (chave separada por **espaço**). É o mesmo separador que o backend usa, graças ao patch do componente de tradução (veja [Convenções de Código](Convenções-de-Código#mensagens-e-traduções)). Os catálogos sairiam em `translations/` pelo `yarn i18n:extract`, mas ainda não há nenhum versionado; sem eles, a tela mostra a própria chave.
-
 ## Como o front fala com a API
 
 | O quê | Como |
 |---|---|
-| endereço | `VITE_BACKEND_API_DOMAIN` + `/{locale}/api/...`; o locale vem do parâmetro `_locale` da rota, com `pt_BR` como padrão |
+| endereço | `VITE_BACKEND_API_DOMAIN` + `/{locale}/api/...`. O locale é o primeiro segmento da URL do front (`/pt_BR/home`), e o `language` do TMDB sai dele (`pt-BR`) |
+| envelope | o `httpClient` abre o `{success, data, message}` num lugar só; os services devolvem `{data, message}` |
+| erros | `{success: false, error}` vira um `ApiError` (`type`, `message`, `errors`, `action_required`), e a tela mostra a mensagem da API como ela veio |
 | login | `POST {API}/api/login_check` com `{email, password}` |
-| tokens | `token` e `refresh_token` guardados no `localStorage` |
-| renovação | `refreshTokenService` chama `POST /{locale}/api/token/refresh`, mas nada o usa ainda |
-| rotas protegidas | nenhuma chamada manda `Authorization: Bearer` ainda: a lista de filmes da Home é fixa no código |
+| tokens | `token` e `refresh_token` no `localStorage` |
+| rotas 🔒 | `Authorization: Bearer`. O JWT é renovado antes de vencer e depois de um 401 (`POST /{locale}/api/token/refresh`), uma renovação por vez; um refresh recusado encerra a sessão |
+| links dos emails | `{FRONTEND_UI_DOMAIN}/auth/repassword/{token}` cai na troca de senha (o front põe o idioma na frente). A página de confirmação de email também existe, em `/{locale}/auth/verify-email`, mas o email ainda não aponta para ela |
 
-## O que está desalinhado hoje
+**Idiomas:** o front usa i18next com `keySeparator: ' '` (chave separada por **espaço**), o mesmo separador que o backend usa, graças ao patch do componente de tradução (veja [Convenções de Código](Convenções-de-Código#mensagens-e-traduções)). Os catálogos do front (`translations/messages.{en,pt_BR,es}.json`) estão versionados e saem do `yarn i18n:extract`.
 
-O backend mudou bastante na revisão de out/2026 (veja [Histórico de Mudanças](Histórico-de-Mudanças)), e o front ainda não acompanhou. Estes são os ajustes, todos do lado do front:
+## O que o front usa da API
 
-| Onde, no front | O front faz | A API espera ou devolve | Efeito hoje |
-|---|---|---|---|
-| `registerService` e o tipo `RegisterPayload` | envia `{email, password}` | exige também `agreeTerms: true` | **todo cadastro pelo front dá 400** ("You must agree to the terms and conditions"). O formulário precisa do aceite |
-| `validateAuth.ts` e `validateRepassword.ts` | senha com pelo menos 8 caracteres | pelo menos 12, força média e fora de vazamentos conhecidos | o front aceita senhas que a API recusa |
-| leitura de erro, em todos os services | `errorData.message` | `error.message`, com detalhes em `error.errors`; só os 401 do JWT usam `message` no nível de cima | o usuário vê uma mensagem genérica no lugar do motivo real |
-| `requestPasswordReset` | `POST /{locale}/api/reset-password/request` | `POST /{locale}/api/reset-password` | 404 |
-| `validateResetToken` | `GET /{locale}/api/reset-password/validate/{token}` | `GET /{locale}/api/reset-password/status/{token}` (400 inválido, 410 vencido) | 404 |
-| `resetPassword` | `POST /{locale}/api/reset-password/reset` com `{token, plainPassword}` | `POST /{locale}/api/reset-password/confirm` com `{token, password}` | 404 |
-| tipos de resposta (`RegisterResponse`, `Repassword*Response`) | `{message}`, `{success, result: {status}}`, `{status}` | o envelope `{success, data, message}`, com os campos de cada rota em `data` (veja a [Referência da API](Referência-da-API)) | o front confere `resp.success` e nunca lê os dados |
-| `Repassword.tsx` | lê o parâmetro de rota `locale` | a rota se chama `_locale` (como no `Auth.tsx`) | a troca de senha sempre usa `pt_BR` |
-| `movieList.service.ts` e o tipo `Movie` | lista fixa, com imagens do Unsplash; `{title, description, poster_path, videoUrl}` | `GET /{locale}/api/movies/popular` e as outras listas, com JWT; o item tem `title`, `overview`, `poster_url`… | a Home não mostra dados reais |
-| chamadas autenticadas | o token fica guardado, mas não é enviado | catálogo e imagens exigem `Authorization: Bearer` | — (falta um cliente HTTP que mande o token e renove com o refresh) |
+Todas as rotas: as 31 do Swagger, o refresh do JWT e o `GET /health`.
 
-Há ainda um ponto do lado do backend: o link de confirmação de email abre a **API**, não uma página do front (veja [Cadastro e Verificação de Email](Cadastro-e-Verificação-de-Email#o-link-de-confirmação)).
+| Tela do front | Endereço | Rotas da API |
+|---|---|---|
+| Login e cadastro | `/:locale/auth` | `login_check`, `register` (com `agreeTerms`), `resend-verification`, `verify/email/status/{userId}` (espera a confirmação sozinha) |
+| Confirmação de email | `/:locale/auth/verify-email?expires&id&signature&token` | `verify/email/validate`, `verify/email` |
+| Troca de senha | `/:locale/auth/repassword/:token?` | `reset-password`, `reset-password/status/{token}`, `reset-password/confirm`, `reset-password/cancel` |
+| Minha conta | `/:locale/account` | `reset-password` (o próprio email), `reset-password/requests/{userId}`, `verify/email/status/{userId}` (admin) |
+| Home | `/:locale/home` | `movies/trending/{day,week}`, `movies/popular`, `movies/top-rated`, `movies/now-playing`, `movies/{id}/videos` |
+| Listas e busca | `/:locale/movies/list/:list`, `/:locale/movies/search?q=` | as quatro listas, paginadas; `movies/search/{query}/{page}` com `year`, `primary_release_year`, `region` e `include_adult` |
+| Filme | `/:locale/movies/:id` | detalhes, créditos, vídeos, imagens, similares e recomendações |
+| Pessoa | `/:locale/person/:id` | detalhes, ids externos, imagens, créditos em filmes e em séries |
+| Visualizador de imagens | galerias do filme e da pessoa | `images/sizes`, `images/info/{endpoint}`, `image/{size}/{endpoint}`, `image/{endpoint}` |
+| Rodapé | as telas com login | `GET /health` |
+
+A tela de cada uma está na página [Features](https://github.com/BAD-WOLF/react-front-streamvibe/wiki/3%29-Features) da wiki do front.
+
+## O que ainda depende do backend
+
+| Pendência | Efeito no front | O que resolve |
+|---|---|---|
+| o JWT não traz o id da conta | o `reset-password/requests/{userId}` pede o id; o front usa o `user_id` que o cadastro devolveu naquele navegador | o `id` no payload do JWT (um listener de `JWTCreatedEvent`) ou um `GET /me` |
+| o CORS não expõe o `Retry-After` (`expose_headers` só tem `Link`) | depois de um 429, o front não sabe quanto esperar | acrescentar `Retry-After` ao `expose_headers` |
+| o link de confirmação de email abre a **API** | quem clica vê um JSON (veja [Cadastro e Verificação de Email](Cadastro-e-Verificação-de-Email#o-link-de-confirmação)) | apontar o link para `{FRONTEND_UI_DOMAIN}/{locale}/auth/verify-email?expires&id&signature&token` |
+| não há catálogos de tradução no backend | as mensagens de erro chegam em inglês, mesmo com a tela em português | criar os catálogos (veja [Receitas](Receitas#traduzir-as-mensagens-da-api)); o front já manda o idioma no prefixo |
+| não há rotas de gêneros, discover e detalhes de série | a Home não tem linhas por gênero, e os créditos de TV não têm link | quando o produto pedir |
+
+As mesmas pendências estão em [Decisões e Pendências](Decisões-e-Pendências#frontend).
 
 > [!IMPORTANT]
 > 🔀 **Gitflow:** quando uma mudança mexe no contrato da API, o backend e o front andam juntos. É uma feature em cada repositório, com o mesmo nome (por exemplo `feature/register-agree-terms` nos dois), e os dois chegam a `master` no mesmo release. Depois, atualize o ponteiro do submódulo no backend.

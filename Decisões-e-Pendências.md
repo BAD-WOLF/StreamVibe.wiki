@@ -65,7 +65,7 @@ Duas listas: o que **parece estranho mas é de propósito** (para ninguém "cons
 | **Docblock das EntryPoints no Swagger** | o API Platform usa o docblock da classe (em português, com as `NOTA`s) como descrição dos schemas da rota | mover o histórico para fora do docblock da classe, ou definir a descrição explicitamente |
 | **Catálogos de tradução** | não existem: as mensagens saem em inglês em todos os idiomas | criar `translations/messages.pt_BR.yaml` e `messages.es.yaml` (veja [Receitas](Receitas#traduzir-as-mensagens-da-api)) |
 | **Senha vazada sem internet** | o `NotCompromisedPassword` lança exceção quando não alcança o haveibeenpwned, e o cadastro dá 500 | decidir entre `skipOnError: true` (aceita a senha sem checar) e manter o erro, mas como 503 |
-| **Link de confirmação de email** | abre a API, que responde JSON | apontar para uma página do front, que chamaria `validate` e `verify` |
+| **Link de confirmação de email** | abre a API, que responde JSON. A página do front que faz isso já existe (`/{locale}/auth/verify-email`) | apontar o link do email para `{FRONTEND_UI_DOMAIN}/{locale}/auth/verify-email?expires&id&signature&token` |
 | **Métodos do TMDB sem endpoint** | `getUpcoming()`, `getMovieGenres()` e `discoverMovies()` estão no adaptador, fora da porta | entram na porta quando ganharem endpoint (o `upcoming` é o exercício do [Comece Aqui](Comece-Aqui)) |
 | **Séries** | não há endpoints de séries; da TV, só os créditos de uma pessoa | quando o produto pedir |
 | **`docs/` e `tests/*.md`** | documentação antiga, de antes da wiki. Parte está desatualizada | a wiki é a referência; consolidar ou apontar para ela |
@@ -80,4 +80,11 @@ Duas listas: o que **parece estranho mas é de propósito** (para ninguém "cons
 
 ### Frontend
 
-O front está atrás da API em vários pontos (cadastro sem `agreeTerms`, rotas de troca de senha antigas, lista de filmes fixa…). A tabela completa está em [Frontend](Frontend#o-que-está-desalinhado-hoje).
+O front acompanhou a API em nov/2026 e usa todas as rotas (veja [Frontend](Frontend)). O que ainda falta para ele é do lado do backend:
+
+| Pendência | Situação | Próximo passo |
+|---|---|---|
+| **Id de quem está logado** | o JWT não traz o id da conta, e o `reset-password/requests/{userId}` pede esse id. O front usa o `user_id` que o cadastro devolveu naquele navegador | pôr o `id` no payload do JWT (um listener de `JWTCreatedEvent`) ou criar um `GET /me` |
+| **`Retry-After` no CORS** | o `expose_headers` só tem `Link`: depois de um 429, o front não sabe quanto esperar | acrescentar `Retry-After` ao `expose_headers` do `nelmio_cors.yaml` |
+
+As outras pendências que o front sente já estão nas tabelas acima: o link de confirmação de email, os catálogos de tradução e as rotas que ainda não existem (gêneros, discover e séries).

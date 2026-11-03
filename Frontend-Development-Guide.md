@@ -9,7 +9,8 @@
 
 | Você procurava… | Leia |
 |---|---|
-| como o front é hoje, como rodar, como ele fala com a API e o que está desalinhado | [Frontend](Frontend) |
+| como o front é hoje, como rodar, como ele fala com a API e o que ainda depende do backend | [Frontend](Frontend) |
+| a arquitetura, as telas e o guia de desenvolvimento do front | a [wiki do front](https://github.com/BAD-WOLF/react-front-streamvibe/wiki) |
 | o repositório do front | [`BAD-WOLF/react-front-streamvibe`](https://github.com/BAD-WOLF/react-front-streamvibe) |
 | como o backend e o front andam juntos no Gitflow | [Git e Contribuição](Git-e-Contribuição#submódulos-front-e-wiki) |
 

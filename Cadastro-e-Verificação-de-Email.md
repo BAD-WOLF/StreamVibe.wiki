@@ -59,7 +59,7 @@ Todos são públicos. Entradas, saídas e erros completos estão na [Referência
   - **200** com `already_verified: true` se a conta já estava confirmada.
 
 > [!NOTE]
-> O link aponta para a **API**, então quem clica vê o JSON de resposta. Mandar o link para uma página do front, que chamaria `/verify/email/validate` e depois `/verify/email`, é uma melhoria registrada em [Decisões e Pendências](Decisões-e-Pendências).
+> O link aponta para a **API**, então quem clica vê o JSON de resposta. A página do front que faz isso direito já existe (`/{locale}/auth/verify-email`): ela chama `/verify/email/validate` e, com o clique, `/verify/email`. Falta o link do email apontar para ela; a pendência está em [Decisões e Pendências](Decisões-e-Pendências).
 
 ## Reenvio
 

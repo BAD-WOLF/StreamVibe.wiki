@@ -13,6 +13,7 @@ O que mudou no projeto, do mais recente para o mais antigo, com foco no que afet
 - O **mapa da infraestrutura** da Home foi redesenhado com o estado atual e passou a ser gerado de um texto versionado (`ferramentas/gerar_mapa.py`; veja [Mapa da Infraestrutura](Mapa-da-Infraestrutura)).
 - A [Referência da API](Referência-da-API) passou a ser gerada do OpenAPI (`ferramentas/gerar_referencia_api.py`).
 - As páginas antigas (guia de setup, guia do front com Symfony UX e instalação do Symfony CLI) viraram ponteiros para as novas.
+- A página [Frontend](Frontend) passou a mostrar o front ligado a todas as rotas da API e o que ainda depende do backend. O detalhe do front está na [wiki do front](https://github.com/BAD-WOLF/react-front-streamvibe/wiki).
 
 ## out/2026 — revisão geral do backend
 

@@ -145,10 +145,10 @@ O front tem Docker próprio, dentro do submódulo:
 
 ```bash
 cd assets/react
-docker compose up --build -d     # http://localhost:5173 (Vite em modo dev)
+docker compose up --build -V     # http://localhost:5173 (Vite em modo dev, com o código montado)
 ```
 
-Ele chama a API em `VITE_BACKEND_API_DOMAIN`, que no `.env.development` é `http://localhost:8000`. Veja [Frontend](Frontend), inclusive as divergências atuais entre o front e a API.
+Ele chama a API em `VITE_BACKEND_API_DOMAIN`, que no `.env.development` é `http://localhost:8000`. Veja [Frontend](Frontend) e a [wiki do front](https://github.com/BAD-WOLF/react-front-streamvibe/wiki).
 
 > [!IMPORTANT]
 > 🔀 **Gitflow:** o front é **outro repositório**, com o próprio `develop` e o próprio `master`. Dentro de `assets/react` você está em "detached HEAD". Para mexer nele: `cd assets/react && git checkout develop && git flow init -d`, e siga o fluxo do front. Mudanças no front não entram pelo backend.
